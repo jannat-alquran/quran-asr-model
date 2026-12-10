@@ -1,0 +1,24 @@
+name: fetch-model
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: download model files
+        run: |
+          set -e
+          for f in fastconformer_full_mixed.onnx vocab.json quran_ctc_tokens.json quran.json SHA256SUMS TANZIL-NOTICE.txt; do
+            curl -fL --retry 4 --retry-delay 3 -o "$f" "https://huggingface.co/muhdur/tilawi-fastconformer-quran/resolve/main/$f"
+          done
+          sha256sum -c SHA256SUMS
+      - name: commit
+        run: |
+          git config user.name "jannat-model-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git commit -m "add FastConformer ASR model files (verified sha256)"
+          git push
